@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Manager - Full Stack Application</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+       
+        :root {
+            --primary: #4CAF50;
+            --secondary: #FF9800;
+            --accent: #F44336;
+            --light: #f9f9f9;
+            --dark: #333;
+            --gray: #ddd;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+       
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding-bottom: 50px;
+        }
+       
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+       
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+       
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+       
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+       
+        .logo i {
+            margin-right: 10px;
+        }
+       
+        .search-bar {
+            display: flex;
+            max-width: 500px;
+            width: 100%;
+        }
+       
+        .search-bar input {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px 0 0 4px;
+            font-size: 16px;
+        }
+       
+        .search-bar button {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+       
+        .app {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+        }
+       
+        @media (max-width: 900px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+           
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+           
+            .search-bar {
+                max-width: 100%;
+            }
+        }
+       
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+       
+        .recipe-form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+       
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+       
+        h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--gray);
+        }
+       
+        .form-group {
+            margin-bottom: 15px;
+        }
+       
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+       
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--gray);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+       
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+       
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            transition: background 0.3s;
+        }
+       
+        button:hover {
+            background-color: #45a049;
+        }
+       
+        .btn-delete {
+            background-color: var(--accent);
+        }
+       
+        .btn-delete:hover {
+            background-color: #d32f2f;
+        }
+       
+        .btn-edit {
+            background-color: var(--secondary);
+        }
+       
+        .btn-edit:hover {
+            background-color: #f57c00;
+        }
+       
+        .recipe-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+       
+        .recipe-card:hover {
+            transform: translateY(-5px);
+        }
+       
+        .recipe-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+       
+        .recipe-difficulty {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--secondary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+       
+        .recipe-content {
+            padding: 20px;
+        }
+       
+        .recipe-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+       
+        .recipe-description {
+            color: #666;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+       
+        .recipe-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+       
+        .recipe-actions {
+            display: flex;
+            justify-content: space-between;
+        }
+       
+        .filter-group {
+            margin-bottom: 15px;
+        }
+       
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+       
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+       
+        .filter-options label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+       
+        input[type="checkbox"] {
+            width: auto;
+        }
+       
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            grid-column: 1 / -1;
+        }
+       
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+       
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+       
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+       
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+       
+        .tab:not(.active):hover {
+            background: #f0f0f0;
+        }
+       
+        .image-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--gray);
+            padding: 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+       
+        .image-upload i {
+            font-size: 2rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+       
+        .ingredients-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+       
+        .ingredient-item {
+            display: flex;
+            gap: 10px;
+        }
+       
+        .ingredient-item input {
+            flex: 1;
+        }
+       
+        .remove-ingredient {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+       
+        .add-ingredient {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>Recipe Manager</span>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Search for recipes...">
+                    <button id="search-btn"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="browse">Browse Recipes</div>
+            <div class="tab" data-tab="add">Add New Recipe</div>
+        </div>
+       
+        <div id="browse-tab" class="tab-content">
+            <div class="app">
+                <div class="filters">
+                    <h2>Filters</h2>
+                   
+                    <div class="filter-group">
+                        <span class="filter-title">Category</span>
+                        <div class="filter-options">
+                            <label>
+                                <input type="checkbox" name="category" value="breakfast" checked> Breakfast
+                            </label>
+                            <label>
+                                <input type="checkbox" name="category" value="lunch" checked> Lunch
+                            </label>
+                            <label>
+                                <input type="checkbox" name="category" value="dinner" checked> Dinner
+                            </label>
+                            <label>
+                                <input type="checkbox" name="category" value="dessert" checked> Dessert
+                            </label>
+                            <label>
+                                <input type="checkbox" name="category" value="snack" checked> Snack
+                            </label>
+                        </div>
+                    </div>
+                   
+                    <div class="filter-group">
+                        <span class="filter-title">Difficulty</span>
+                        <div class="filter-options">
+                            <label>
+                                <input type="checkbox" name="difficulty" value="easy" checked> Easy
+                            </label>
+                            <label>
+                                <input type="checkbox" name="difficulty" value="medium" checked> Medium
+                            </label>
+                            <label>
+                                <input type="checkbox" name="difficulty" value="hard" checked> Hard
+                            </label>
+                        </div>
+                    </div>
+                   
+                    <div class="filter-group">
+                        <span class="filter-title">Cooking Time</span>
+                        <div class="filter-options">
+                            <label>
+                                <input type="checkbox" name="time" value="fast" checked> < 30 min
+                            </label>
+                            <label>
+                                <input type="checkbox" name="time" value="medium" checked> 30-60 min
+                            </label>
+                            <label>
+                                <input type="checkbox" name="time" value="slow" checked> > 60 min
+                            </label>
+                        </div>
+                    </div>
+                   
+                    <button id="apply-filters">Apply Filters</button>
+                </div>
+               
+                <div class="recipes">
+                    <h2>Recipes <span id="recipe-count"></span></h2>
+                    <div id="recipe-grid" class="recipe-grid">
+                        <!-- Recipes will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+        <div id="add-tab" class="tab-content" style="display: none;">
+            <div class="recipe-form">
+                <h2>Add New Recipe</h2>
+                <form id="recipe-form">
+                    <div class="form-group">
+                        <label for="recipe-title">Recipe Title *</label>
+                        <input type="text" id="recipe-title" required>
+                    </div>
+                   
+                    <div class="form-group">
+                        <label for="recipe-description">Description</label>
+                        <textarea id="recipe-description"></textarea>
+                    </div>
+                   
+                    <div class="form-group">
+                        <label>Recipe Image</label>
+                        <div class="image-upload" id="image-upload">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Click to upload an image</span>
+                            <input type="file" accept="image/*" style="display: none;" id="image-input">
+                        </div>
+                        <div id="image-preview"></div>
+                    </div>
+                   
+                    <div class="form-group">
+                        <label for="recipe-category">Category *</label>
+                        <select id="recipe-category" required>
+                            <option value="">Select a category</option>
+                            <option value="breakfast">Breakfast</option>
+                            <option value="lunch">Lunch</option>
+                            <option value="dinner">Dinner</option>
+                            <option value="dessert">Dessert</option>
+                            <option value="snack">Snack</option>
+                        </select>
+                    </div>
+                   
+                    <div class="form-group">
+                        <label for="recipe-difficulty">Difficulty *</label>
+                        <select id="recipe-difficulty" required>
+                            <option value="">Select difficulty</option>
+                            <option value="easy">Easy</option>
+                            <option value="medium">Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                   
+                    <div class="form-group">
+                        <label for="recipe-time">Cooking Time (minutes) *</label>
+                        <input type="number" id="recipe-time" min="1" required>
+                    </div>
+                   
+                    <div class="form-group">
+                        <label>Ingredients *</label>
+                        <div id="ingredients-list" class="ingredients-list">
+                            <div class="ingredient-item">
+                                <input type="text" placeholder="Ingredient" class="ingredient-input">
+                                <button type="button" class="remove-ingredient">&times;</button>
+                            </div>
+                        </div>
+                        <button type="button" id="add-ingredient" class="add-ingredient">Add Ingredient</button>
+                    </div>
+                   
+                    <div class="form-group">
+                        <label for="recipe-instructions">Instructions *</label>
+                        <textarea id="recipe-instructions" required></textarea>
+                    </div>
+                   
+                    <button type="submit">Save Recipe</button>
+                    <button type="button" id="cancel-edit" style="display: none;">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Recipe data model
+        class Recipe {
+            constructor(id, title, description, image, category, difficulty, time, ingredients, instructions) {
+                this.id = id;
+                this.title = title;
+                this.description = description;
+                this.image = image;
+                this.category = category;
+                this.difficulty = difficulty;
+                this.time = time;
+                this.ingredients = ingredients;
+                this.instructions = instructions;
+            }
+        }
+
+        // Recipe Manager App
+        const RecipeManager = {
+            recipes: [],
+            editingId: null,
+           
+            init() {
+                this.loadRecipes();
+                this.setupEventListeners();
+                this.renderRecipes();
+            },
+           
+            loadRecipes() {
+                const savedRecipes = localStorage.getItem('recipes');
+                if (savedRecipes) {
+                    this.recipes = JSON.parse(savedRecipes);
+                } else {
+                    // Sample data
+                    this.recipes = [
+                        new Recipe(
+                            1,
+                            "Avocado Toast",
+                            "A simple and delicious breakfast option",
+                            "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MTB8fGF2b2NhZG8lMjB0b2FzdHxlbnwwfHwwfHw%3D&auto=format&fit=crop&w=500&q=60",
+                            "breakfast",
+                            "easy",
+                            10,
+                            ["Bread", "Avocado", "Lemon juice", "Salt", "Pepper"],
+                            "Toast the bread. Mash the avocado with lemon juice, salt and pepper. Spread on toast."
+                        ),
+                        new Recipe(
+                            2,
+                            "Vegetable Stir Fry",
+                            "A quick and healthy lunch option",
+                            "https://images.unsplash.com/photo-1563245372-f21724e3856d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxzZWFyY2h8Mnx8c3RpciUyMGZyeXxlbnwwfHwwfHw%3D&auto=format&fit=crop&w=500&q=60",
+                            "lunch",
+                            "medium",
+                            25,
+                            ["Broccoli", "Carrots", "Bell peppers", "Soy sauce", "Ginger", "Garlic"],
+                            "Chop vegetables. Heat oil in a pan. Add ginger and garlic. Stir fry vegetables. Add soy sauce."
+                        ),
+                        new Recipe(
+                            3,
+                            "Chocolate Cake",
+                            "A rich and decadent dessert",
+                            "https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxzZWFyY2h8NHx8Y2hvY29sYXRlJTIwY2FrZXxlbnwwfHwwfHw%3D&auto=format&fit=crop&w=500&q=60",
+                            "dessert",
+                            "hard",
+                            90,
+                            ["Flour", "Sugar", "Cocoa powder", "Eggs", "Milk", "Butter"],
+                            "Mix dry ingredients. Add wet ingredients. Bake at 350°F for 30 minutes."
+                        )
+                    ];
+                    this.saveRecipes();
+                }
+            },
+           
+            saveRecipes() {
+                localStorage.setItem('recipes', JSON.stringify(this.recipes));
+            },
+           
+            addRecipe(recipe) {
+                recipe.id = Date.now();
+                this.recipes.push(recipe);
+                this.saveRecipes();
+                this.renderRecipes();
+            },
+           
+            updateRecipe(updatedRecipe) {
+                const index = this.recipes.findIndex(recipe => recipe.id === updatedRecipe.id);
+                if (index !== -1) {
+                    this.recipes[index] = updatedRecipe;
+                    this.saveRecipes();
+                    this.renderRecipes();
+                }
+            },
+           
+            deleteRecipe(id) {
+                if (confirm("Are you sure you want to delete this recipe?")) {
+                    this.recipes = this.recipes.filter(recipe => recipe.id !== id);
+                    this.saveRecipes();
+                    this.renderRecipes();
+                }
+            },
+           
+            getRecipeById(id) {
+                return this.recipes.find(recipe => recipe.id === id);
+            },
+           
+            setupEventListeners() {
+                // Tabs
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                        tab.classList.add('active');
+                       
+                        document.getElementById('browse-tab').style.display = 'none';
+                        document.getElementById('add-tab').style.display = 'none';
+                       
+                        document.getElementById(`${tab.dataset.tab}-tab`).style.display = 'block';
+                    });
+                });
+               
+                // Form submission
+                document.getElementById('recipe-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleFormSubmit();
+                });
+               
+                // Image upload
+                document.getElementById('image-upload').addEventListener('click', () => {
+                    document.getElementById('image-input').click();
+                });
+               
+                document.getElementById('image-input').addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files[0]) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                            document.getElementById('image-preview').innerHTML = `
+                                <img src="${event.target.result}" style="max-width: 100%; max-height: 200px; margin-top: 10px;">
+                            `;
+                        };
+                        reader.readAsDataURL(e.target.files[0]);
+                    }
+                });
+               
+                // Add ingredient
+                document.getElementById('add-ingredient').addEventListener('click', () => {
+                    const ingredientsList = document.getElementById('ingredients-list');
+                    const newIngredient = document.createElement('div');
+                    newIngredient.className = 'ingredient-item';
+                    newIngredient.innerHTML = `
+                        <input type="text" placeholder="Ingredient" class="ingredient-input">
+                        <button type="button" class="remove-ingredient">&times;</button>
+                    `;
+                    ingredientsList.appendChild(newIngredient);
+                   
+                    newIngredient.querySelector('.remove-ingredient').addEventListener('click', () => {
+                        newIngredient.remove();
+                    });
+                });
+               
+                // Cancel edit
+                document.getElementById('cancel-edit').addEventListener('click', () => {
+                    this.cancelEdit();
+                });
+               
+                // Search
+                document.getElementById('search-btn').addEventListener('click', () => {
+                    this.renderRecipes();
+                });
+               
+                document.getElementById('search-input').addEventListener('keyup', (e) => {
+                    if (e.key === 'Enter') {
+                        this.renderRecipes();
+                    }
+                });
+               
+                // Apply filters
+                document.getElementById('apply-filters').addEventListener('click', () => {
+                    this.renderRecipes();
+                });
+            },
+           
+            handleFormSubmit() {
+                const title = document.getElementById('recipe-title').value;
+                const description = document.getElementById('recipe-description').value;
+                const category = document.getElementById('recipe-category').value;
+                const difficulty = document.getElementById('recipe-difficulty').value;
+                const time = parseInt(document.getElementById('recipe-time').value);
+                const instructions = document.getElementById('recipe-instructions').value;
+               
+                // Get ingredients
+                const ingredients = [];
+                document.querySelectorAll('.ingredient-input').forEach(input => {
+                    if (input.value.trim()) {
+                        ingredients.push(input.value.trim());
+                    }
+                });
+               
+                // Get image (in a real app, this would be uploaded to a server)
+                const imageInput = document.getElementById('image-input');
+                let image = '';
+                if (imageInput.files && imageInput.files[0]) {
+                    // In a real app, we would upload the image and get a URL
+                    // For this demo, we'll use a placeholder
+                    image = 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MTB8fHJlY2lwZXxlbnwwfHwwfHw%3D&auto=format&fit=crop&w=500&q=60';
+                } else if (this.editingId) {
+                    // Keep the existing image if editing and no new image was selected
+                    const existingRecipe = this.getRecipeById(this.editingId);
+                    image = existingRecipe.image;
+                }
+               
+                if (this.editingId) {
+                    // Update existing recipe
+                    const updatedRecipe = new Recipe(
+                        this.editingId,
+                        title,
+                        description,
+                        image,
+                        category,
+                        difficulty,
+                        time,
+                        ingredients,
+                        instructions
+                    );
+                    this.updateRecipe(updatedRecipe);
+                } else {
+                    // Add new recipe
+                    const newRecipe = new Recipe(
+                        null,
+                        title,
+                        description,
+                        image,
+                        category,
+                        difficulty,
+                        time,
+                        ingredients,
+                        instructions
+                    );
+                    this.addRecipe(newRecipe);
+                }
+               
+                this.resetForm();
+                document.querySelector('.tab[data-tab="browse"]').click();
+            },
+           
+            resetForm() {
+                document.getElementById('recipe-form').reset();
+                document.getElementById('ingredients-list').innerHTML = `
+                    <div class="ingredient-item">
+                        <input type="text" placeholder="Ingredient" class="ingredient-input">
+                        <button type="button" class="remove-ingredient">&times;</button>
+                    </div>
+                `;
+                document.getElementById('image-preview').innerHTML = '';
+                document.getElementById('cancel-edit').style.display = 'none';
+                this.editingId = null;
+               
+                // Reattach event listeners
+                document.querySelector('.remove-ingredient').addEventListener('click', function() {
+                    this.parentElement.remove();
+                });
+            },
+           
+            cancelEdit() {
+                this.resetForm();
+            },
+           
+            editRecipe(id) {
+                const recipe = this.getRecipeById(id);
+                if (!recipe) return;
+               
+                this.editingId = id;
+               
+                document.getElementById('recipe-title').value = recipe.title;
+                document.getElementById('recipe-description').value = recipe.description;
+                document.getElementById('recipe-category').value = recipe.category;
+                document.getElementById('recipe-difficulty').value = recipe.difficulty;
+                document.getElementById('recipe-time').value = recipe.time;
+                document.getElementById('recipe-instructions').value = recipe.instructions;
+               
+                // Set ingredients
+                const ingredientsList = document.getElementById('ingredients-list');
+                ingredientsList.innerHTML = '';
+                recipe.ingredients.forEach(ingredient => {
+                    const ingredientItem = document.createElement('div');
+                    ingredientItem.className = 'ingredient-item';
+                    ingredientItem.innerHTML = `
+                        <input type="text" placeholder="Ingredient" class="ingredient-input" value="${ingredient}">
+                        <button type="button" class="remove-ingredient">&times;</button>
+                    `;
+                    ingredientsList.appendChild(ingredientItem);
+                   
+                    ingredientItem.querySelector('.remove-ingredient').addEventListener('click', function() {
+                        ingredientItem.remove();
+                    });
+                });
+               
+                // Set image preview
+                document.getElementById('image-preview').innerHTML = `
+                    <img src="${recipe.image}" style="max-width: 100%; max-height: 200px; margin-top: 10px;">
+                `;
+               
+                document.getElementById('cancel-edit').style.display = 'inline-block';
+                document.querySelector('.tab[data-tab="add"]').click();
+            },
+           
+            renderRecipes() {
+                const recipeGrid = document.getElementById('recipe-grid');
+                const searchTerm = document.getElementById('search-input').value.toLowerCase();
+               
+                // Get filter values
+                const selectedCategories = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(cb => cb.value);
+                const selectedDifficulties = Array.from(document.querySelectorAll('input[name="difficulty"]:checked')).map(cb => cb.value);
+               
+                // Filter recipes
+                let filteredRecipes = this.recipes.filter(recipe => {
+                    const matchesSearch = recipe.title.toLowerCase().includes(searchTerm) ||
+                                         recipe.description.toLowerCase().includes(searchTerm);
+                    const matchesCategory = selectedCategories.includes(recipe.category);
+                    const matchesDifficulty = selectedDifficulties.includes(recipe.difficulty);
+                   
+                    return matchesSearch && matchesCategory && matchesDifficulty;
+                });
+               
+                // Update recipe count
+                document.getElementById('recipe-count').textContent = `(${filteredRecipes.length})`;
+               
+                if (filteredRecipes.length === 0) {
+                    recipeGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-utensils"></i>
+                            <h3>No recipes found</h3>
+                            <p>Try adjusting your search or filters</p>
+                        </div>
+                    `;
+                    return;
+                }
+               
+                // Render recipes
+                recipeGrid.innerHTML = '';
+                filteredRecipes.forEach(recipe => {
+                    const recipeCard = document.createElement('div');
+                    recipeCard.className = 'recipe-card';
+                    recipeCard.innerHTML = `
+                        <div class="recipe-image" style="background-image: url('${recipe.image}')">
+                            <div class="recipe-difficulty">${recipe.difficulty}</div>
+                        </div>
+                        <div class="recipe-content">
+                            <div class="recipe-title">${recipe.title}</div>
+                            <div class="recipe-description">${recipe.description}</div>
+                            <div class="recipe-meta">
+                                <span><i class="fas fa-clock"></i> ${recipe.time} min</span>
+                                <span><i class="fas fa-layer-group"></i> ${recipe.category}</span>
+                            </div>
+                            <div class="recipe-actions">
+                                <button class="btn-edit" data-id="${recipe.id}"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="btn-delete" data-id="${recipe.id}"><i class="fas fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                    `;
+                    recipeGrid.appendChild(recipeCard);
+                   
+                    // Add event listeners to buttons
+                    recipeCard.querySelector('.btn-edit').addEventListener('click', (e) => {
+                        this.editRecipe(parseInt(e.target.closest('.btn-edit').dataset.id));
+                    });
+                   
+                    recipeCard.querySelector('.btn-delete').addEventListener('click', (e) => {
+                        this.deleteRecipe(parseInt(e.target.closest('.btn-delete').dataset.id));
+                    });
+                });
+            }
+        };
+       
+        // Initialize the app when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            RecipeManager.init();
+        });
+    </script>
+</body>
+</html>
